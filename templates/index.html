@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Security System</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>🔐 Library Security</h1>
+    <p>Sistem Keamanan Data Perpustakaan</p>
+
+    <div class="card">
+        <h2>Enkripsi Data Buku</h2>
+
+        <label>Masukkan Data Buku</label>
+        <textarea id="teks" placeholder="Contoh: Buku Pemrograman Python"></textarea>
+
+        <label>Kunci Caesar Cipher</label>
+        <input type="number" id="kunci" value="3">
+
+        <div class="buttons">
+            <button onclick="proses('enkripsi')">Enkripsi</button>
+            <button onclick="proses('dekripsi')">Dekripsi</button>
+        </div>
+
+        <h3>Hasil:</h3>
+        <textarea id="hasil" readonly placeholder="Hasil akan muncul di sini"></textarea>
+    </div>
+</div>
+
+<script>
+async function proses(mode) {
+    const teks = document.getElementById("teks").value;
+    const kunci = document.getElementById("kunci").value;
+
+    if (!teks.trim()) {
+        alert("Masukkan data buku terlebih dahulu!");
+        return;
+    }
+
+    try {
+        const response = await fetch("/proses", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({teks, kunci, mode})
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Terjadi kesalahan");
+        }
+
+        document.getElementById("hasil").value = data.hasil;
+    } catch (error) {
+        alert(error.message);
+    }
+}
+</script>
+
+</body>
+</html>
